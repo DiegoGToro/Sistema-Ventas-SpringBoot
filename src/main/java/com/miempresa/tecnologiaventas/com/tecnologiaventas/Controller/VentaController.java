@@ -102,4 +102,42 @@ public class VentaController {
         // Redirige a la página de VentaForm
         return "redirect:/CRUDs/VentaForm";
     }
+
+    @PostMapping("/CRUDs/guardarVenta")
+    public String guardarVenta(HttpSession session, RedirectAttributes redirectAttributes) {
+        LOGGER.info("Guardando la venta");
+
+        // Recupera "orden" (Orden) y "detalles" (List<DetalleOrden>) desde HttpSession
+        Orden orden = (Orden) session.getAttribute("orden");
+        List<DetalleOrden> detalles = (List<DetalleOrden>) session.getAttribute("detalles");
+
+        // Validaciones
+        if (orden == null || detalles == null || detalles.isEmpty()) {
+            redirectAttributes.addFlashAttribute("error", "No se puede guardar la venta. Detalles incompletos.");
+            return "redirect:/CRUDs/VentaForm";
+        }
+
+        // Calcula el total de la orden
+        double total = 0.0;
+        for (DetalleOrden detalle : detalles) {
+            total += detalle.getTotal();
+        }
+        orden.setTotal(total);
+
+        // Invoca ordenService.registrarVenta(orden, detalles)
+        try {
+            ordenService.registrarVenta(orden, detalles);
+            redirectAttributes.addFlashAttribute("success", "Venta registrada exitosamente.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", "Error al registrar la venta: " + e.getMessage());
+            return "redirect:/CRUDs/VentaForm";
+        }
+
+        // Elimina los atributos "orden" y "detalles" de HttpSession
+        session.removeAttribute("orden");
+        session.removeAttribute("detalles");
+
+        // Redirige a la página de VentaListar
+        return "redirect:/CRUDs/VentaListar";
+    }
 }
