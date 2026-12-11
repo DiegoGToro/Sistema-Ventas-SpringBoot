@@ -1,42 +1,45 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesión - Ventas de Tecnologia</title>
-    <link rel="stylesheet" type="text/css" th:href="@{../css/InicioSesion/styleLogin.css}"> 
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar Sesión • Sistema de Ventas</title>
+  <link rel="stylesheet" th:href="@{/css/theme.css}" />
 </head>
 <body>
-    <section>
-        <div class="form-box">
-            <div class="form-value">
-                <form th:action="@{/Login}" th:object="${usuario}" method="post" id="loginform">
-                    <h2>Inicio de Sesión</h2>
-                    <div class="inputbox">
-                        <ion-icon name="mail-outline"></ion-icon>
-                        <input type="email" th:field="*{email}" required>
-                        <label for="">Correo</label>
-                    </div>
-                    <div class="inputbox">
-                        <ion-icon name="lock-closed-outline"></ion-icon>
-                        <input type="password" th:field="*{password}" required>
-                        <label for="">Contraseña</label>
-                    </div>
-                    <div class="forget">
-                        <!-- th:href="@{/Registrarme/} + ${usuario.id}" -->
-                        <label for=""><input type="checkbox">Recuerdame <a class="btn btn-primary btn-xs" >¿Olvide mi contraseña?</a></label>
-                    </div>
-                    
-                    <button type="submit">Iniciar Sesion</button>
-                    <div class="registro">
-                        <p>No tengo una cuenta <a href="../InicioSesion/RegistrarUsuario">Registrarme</a></p>
-                    </div>
-                </form>
-            </div>
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="auth-head">
+        <div class="brand">
+          <span class="brand-mark">SV</span>
+          <span>Sistema de Ventas</span>
         </div>
+        <h1>Iniciar sesión</h1>
+        <p>Ingresa tus credenciales para acceder al panel de gestión.</p>
+      </div>
+
+      <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+      <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+      <form th:action="@{/Login}" th:object="${usuario}" method="post">
+        <div class="form-group" style="margin-bottom: 14px;">
+          <label for="email">Correo electrónico</label>
+          <input id="email" type="email" class="form-control" th:field="*{email}" placeholder="correo@ejemplo.com" required autofocus />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label for="password">Contraseña</label>
+          <input id="password" type="password" class="form-control" th:field="*{password}" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+      </form>
+
+      <div class="auth-links">
+        <span>¿No tienes cuenta? <a th:href="@{/InicioSesion/RegistrarUsuario}">Crear cuenta de usuario</a></span>
+        <span>¿Eres proveedor? <a th:href="@{/InicioSesion/ProveedorRegistrar}">Registrar proveedor</a></span>
+      </div>
     </section>
-    <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  </main>
 </body>
 </html>

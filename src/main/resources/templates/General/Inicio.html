@@ -1,49 +1,128 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://thymeleaf.org">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pagina Principal</title>
-    <link rel="stylesheet" type="text/css" th:href="@{../css/General/style.css}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Principal • Sistema de Ventas</title>
+  <link rel="stylesheet" th:href="@{/css/theme.css}" />
 </head>
-
 <body>
-    <div class="container">
-        <p class="text-center text-uppercase mb-3 mt-2">Registrar un Proveedor y Modificarlo</p>
-        <div class="button-container">
-            <div class="button-wrapper">
-                <a th:href="@{/CRUDs/ProveedorListar}" class="btn btn-danger btn-info">Gestionar Proveedores</a>
-            </div>
-        </div>
-    </div>
-    <div class="container">
-        <h1 class="text-center text-uppercase mb-3 mt-2">¡Bienvenido!</h1>
-        <h3 class="text-center text-uppercase mb-3 mt-2">Como Administrador puedes: </h3>
-        <div class="button-container">
-            <div class="button-wrapper">
-                <a th:href="@{/CRUDs/AdminListar}" class="btn btn-info">Gestionar Administradores</a>
-            </div>
-        </div>
-        <p class="text-center text-uppercase mb-3 mt-2">Registrar o Modificar otros Administradores</p>
-        <span></span>
-        <div class="regresar">
-            <p><a th:href="@{/}">Cerrar Sesion</a></p>
-        </div>
-    </div>
-    <div class="container">
-        <p class="text-center text-uppercase mb-3 mt-2">Opción implementada ya que el Usuario no se puede modificar a si mismo en este momento</p>
-        <div class="button-container">
-            <div class="button-wrapper">
-                <a th:href="@{/CRUDs/UsuarioListar}" class="btn btn-danger btn-info">Gestionar Usuarios</a>
-            </div>
-        </div>
-    </div>
-    <nav th:insert = "~{General/NavBar :: footer}"></nav>
+  <div th:replace="~{General/NavBar :: navbar('inicio')}"></div>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Panel Principal</h1>
+        <p class="page-subtitle" th:text="${session.usuarioNombre != null ? 'Bienvenido, ' + session.usuarioNombre + ' (' + session.usuarioRol + ')' : 'Resumen general del sistema'}"></p>
+      </div>
+      <div class="header-actions">
+        <a th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'PROVEEDOR'}"
+           th:href="@{/CRUDs/ProductoForm}"
+           class="btn btn-secondary">+ Nuevo Producto</a>
+        <a th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'USUARIO'}"
+           th:href="@{/CRUDs/VentaForm}"
+           class="btn btn-primary">+ Nueva Venta</a>
+      </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <!-- KPIs por Rol -->
+    <section class="kpi-grid">
+      <div class="kpi-card" th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'USUARIO'}">
+        <div class="kpi-label" th:text="${session.usuarioRol == 'USUARIO'} ? 'Mis Ventas Totales' : 'Ingresos Totales'">Ingresos</div>
+        <div class="kpi-value" th:text="'$' + ${#numbers.formatDecimal(ingresosTotales, 1, 'COMMA', 0, 'POINT')}">$0</div>
+        <div class="kpi-meta" th:text="${totalVentas} + ' órdenes registradas'">0 ventas</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label" th:text="${session.usuarioRol == 'PROVEEDOR'} ? 'Mis Productos' : 'Productos en Catálogo'">Productos</div>
+        <div class="kpi-value" th:text="${totalProductos}">0</div>
+        <div class="kpi-meta" th:text="${productosBajoStock} + ' con stock bajo (≤ 5)'">0 bajo stock</div>
+      </div>
+
+      <div class="kpi-card" th:if="${session.usuarioRol == 'ADMIN'}">
+        <div class="kpi-label">Usuarios</div>
+        <div class="kpi-value" th:text="${totalUsuarios}">0</div>
+        <div class="kpi-meta" th:text="${totalAdmins} + ' administradores'">0 admins</div>
+      </div>
+
+      <div class="kpi-card" th:if="${session.usuarioRol == 'ADMIN'}">
+        <div class="kpi-label">Proveedores</div>
+        <div class="kpi-value" th:text="${totalProveedores}">0</div>
+        <div class="kpi-meta">Directorio activo</div>
+      </div>
+    </section>
+
+    <!-- Accesos Rápidos por Rol -->
+    <section class="quick-grid">
+      <a class="quick-card" th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'USUARIO'}" th:href="@{/CRUDs/VentaForm}">
+        <strong>Punto de Venta</strong>
+        <span>Agrega productos al carrito, valida stock y registra ventas transaccionales.</span>
+      </a>
+
+      <a class="quick-card" th:href="@{/CRUDs/ProductoListar}">
+        <strong th:text="${session.usuarioRol == 'PROVEEDOR'} ? 'Mis Productos' : (${session.usuarioRol == 'USUARIO'} ? 'Catálogo de Productos' : 'Gestión de Inventario')">Inventario</strong>
+        <span th:text="${session.usuarioRol == 'PROVEEDOR'} ? 'Crea, edita y actualiza existencias y precios de tus productos.' : (${session.usuarioRol == 'USUARIO'} ? 'Consulta los productos disponibles, precios y existencias.' : 'Crea, edita y controla todo el catálogo e inventario.')"></span>
+      </a>
+
+      <a class="quick-card" th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'USUARIO'}" th:href="@{/CRUDs/VentaListar}">
+        <strong th:text="${session.usuarioRol == 'USUARIO'} ? 'Mis Ventas' : 'Historial de Ventas'">Historial</strong>
+        <span>Consulta las órdenes emitidas, fechas y totales vendidos.</span>
+      </a>
+
+      <a class="quick-card" th:if="${session.usuarioRol == 'PROVEEDOR'}" th:href="@{/CRUDs/ProductoForm}">
+        <strong>Publicar Nuevo Producto</strong>
+        <span>Registra un nuevo artículo directamente en tu inventario de proveedor.</span>
+      </a>
+
+      <a class="quick-card" th:if="${session.usuarioRol == 'ADMIN'}" th:href="@{/CRUDs/UsuarioListar}">
+        <strong>Usuarios y Clientes</strong>
+        <span>Administra las cuentas de usuarios y vendedores registrados.</span>
+      </a>
+
+      <a class="quick-card" th:if="${session.usuarioRol == 'ADMIN'}" th:href="@{/CRUDs/ProveedorListar}">
+        <strong>Proveedores</strong>
+        <span>Gestiona el directorio de empresas proveedoras y sus contactos.</span>
+      </a>
+
+      <a class="quick-card" th:if="${session.usuarioRol == 'ADMIN'}" th:href="@{/CRUDs/AdminListar}">
+        <strong>Administradores</strong>
+        <span>Controla las cuentas con privilegios administrativos.</span>
+      </a>
+    </section>
+
+    <!-- Últimas Ventas (solo ADMIN y USUARIO) -->
+    <section class="card" th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'USUARIO'}">
+      <div class="card-header">
+        <h2 th:text="${session.usuarioRol == 'USUARIO'} ? 'Mis Últimas Ventas' : 'Últimas Ventas Registradas'">Últimas Ventas</h2>
+        <a th:href="@{/CRUDs/VentaListar}" class="btn btn-secondary btn-sm">Ver historial completo</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>N° Orden</th>
+              <th>Fecha</th>
+              <th>Usuario</th>
+              <th class="text-right">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(ultimasVentas)}">
+              <td colspan="4" class="empty-row">Aún no hay ventas registradas. <a th:href="@{/CRUDs/VentaForm}" style="text-decoration: underline;">Registra la primera venta</a>.</td>
+            </tr>
+            <tr th:each="orden : ${ultimasVentas}">
+              <td><span class="badge badge-dark" th:text="'#' + ${orden.numero}">#00000001</span></td>
+              <td th:text="${orden.fechaCreacion != null ? #dates.format(orden.fechaCreacion, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+              <td th:text="${orden.usuario != null ? orden.usuario.nombre + ' ' + orden.usuario.apellido : 'Venta general'}">-</td>
+              <td class="text-right"><strong th:text="'$' + ${#numbers.formatDecimal(orden.total, 1, 'COMMA', 0, 'POINT')}">$0</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 </body>
-
 </html>

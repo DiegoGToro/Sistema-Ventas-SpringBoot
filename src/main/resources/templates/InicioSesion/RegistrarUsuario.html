@@ -1,61 +1,66 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://thymeleaf.org">
-
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${titulo}"></title>
-    <link rel="stylesheet" type="text/css" th:href="@{../css/InicioSesion/styleRegisUsuario.css}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${titulo} + ' • Sistema de Ventas'">Registrar Usuario</title>
+  <link rel="stylesheet" th:href="@{/css/theme.css}" />
 </head>
-
 <body>
-    <section>
-        <div class="form-box">
-            <div class="form-value">
-                <form th:action="@{/InicioSesion/RegistrarUsuario}" th:object="${usuario}" method="post">
-                    <h2>Registrarme</h2>
-                    <div class="inputbox">
-                        <ion-icon name="mail-outline"></ion-icon>
-                        <input type="text" th:field="*{Nombre}" required>
-                        <label for="">Nombre</label>
-                    </div>
-                    <div class="inputbox">
-                        <ion-icon name="lock-closed-outline"></ion-icon>
-                        <input type="text" th:field="*{Apellido}" required>
-                        <label for="">Apellido</label>
-                    </div>
-                    <div class="inputbox">
-                        <ion-icon name="mail-outline"></ion-icon>
-                        <input type="email" th:field="*{Email}" required>
-                        <label for="">Correo</label>
-                    </div>
-                    <div class="inputbox">
-                        <ion-icon name="lock-closed-outline"></ion-icon>
-                        <input type="password" th:field="*{Password}" required>
-                        <label for="">Contraseña</label>
-                    </div>
-                    <div class="inputbox">
-                        <ion-icon name="lock-closed-outline"></ion-icon>
-                        <input type="tel" th:field="*{Telefono}" required>
-                        <label for="">Telefono</label>
-                    </div>
+  <div th:if="${session.usuarioRol != null}" th:replace="~{General/NavBar :: navbar('usuarios')}"></div>
 
-                    <div class="forget">
-                        <div class="col-sm-2">
-                            <input type="submit" th:value="${button2}" class="btn btn-primary" th:field="*{id}">
-                        </div>
-                    </div>
-                    <div class="registro">
-                        <p><a href="/">Regresar</a></p>
-                    </div>
-                </form>
-            </div>
+  <main th:class="${session.usuarioRol != null} ? 'container' : 'auth-shell'">
+    <section th:class="${session.usuarioRol != null} ? 'card form-card' : 'auth-card wide'">
+      <div th:class="${session.usuarioRol != null} ? 'card-header' : 'auth-head'">
+        <div th:if="${session.usuarioRol == null}" class="brand">
+          <span class="brand-mark">SV</span>
+          <span>Sistema de Ventas</span>
         </div>
-    </section>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-</body>
+        <h1 th:if="${session.usuarioRol == null}" th:text="${titulo}">Registrar Usuario</h1>
+        <h2 th:if="${session.usuarioRol != null}" th:text="${titulo}">Registrar Usuario</h2>
+        <p th:if="${session.usuarioRol == null}">Completa tus datos para crear una cuenta en el sistema.</p>
+      </div>
 
+      <div th:class="${session.usuarioRol != null} ? 'card-body' : ''">
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <form th:action="@{/InicioSesion/RegistrarUsuario}" th:object="${usuario}" method="post">
+          <input type="hidden" th:field="*{id}" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="nombre">Nombre</label>
+              <input id="nombre" type="text" class="form-control" th:field="*{nombre}" required />
+            </div>
+
+            <div class="form-group">
+              <label for="apellido">Apellido</label>
+              <input id="apellido" type="text" class="form-control" th:field="*{apellido}" required />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Correo electrónico</label>
+              <input id="email" type="email" class="form-control" th:field="*{email}" required />
+            </div>
+
+            <div class="form-group">
+              <label for="telefono">Teléfono</label>
+              <input id="telefono" type="number" class="form-control" th:field="*{telefono}" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="password">Contraseña</label>
+              <input id="password" type="password" class="form-control" th:field="*{password}" required />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <a th:href="${session.usuarioRol != null} ? @{/CRUDs/UsuarioListar} : @{/}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-primary" th:text="${button}">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
 </html>

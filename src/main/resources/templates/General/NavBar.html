@@ -1,56 +1,73 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://thymeleaf.org">
-
-<head th:fragment="head">
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Ventas</title>
-</head>
-
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <body>
-    <nav th:fragment="nav" class="navbar navbar-expand-lg">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="#">
-                <img src="https://e7.pngegg.com/pngimages/874/952/png-clipart-system-sales-brand-marketing-computer-icons-baby-footprints-text-logo.png"
-                    alt="" width="30" height="24" class="d-inline-block align-text-top">
-            </a>
-            
-            <a class="navbar-brand" th:href="@{General/Inicio}">Inicio</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
-                aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" th:href="@{/CRUDs/AdminListar}">Gestionar Administradores</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/CRUDs/UsuarioListar}">Gestionar Usuario</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/CRUDs/ProveedorListar}">Gestionar Proveedores</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" th:href="@{/CRUDs/ProductoListar}">Gestionar Productos</a>
-                    </li>
-                </ul>
-                <ul class="nav nav-underline">
-                    <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" th:href="@{/}">Cerrar Sesion</a>
-                    </li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+  <header th:fragment="navbar(activePage)" class="navbar">
+    <div class="navbar-inner">
+      <a class="brand" th:href="@{/General/Inicio}">
+        <span class="brand-mark">SV</span>
+        <span>Sistema de Ventas</span>
+      </a>
 
-    
+      <nav class="nav-links">
+        <a class="nav-link" th:classappend="${activePage == 'inicio'} ? ' active'" th:href="@{/General/Inicio}">Inicio</a>
 
-    <footer class="text-center mb-5 fixed-bottom" th:fragment="footer">
-        &copy; 2023 Todos los Derechos Reservados
-    </footer>
+        <!-- Ventas e Historial: solo ADMIN y USUARIO -->
+        <a class="nav-link"
+           th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'USUARIO'}"
+           th:classappend="${activePage == 'ventas'} ? ' active'"
+           th:href="@{/CRUDs/VentaForm}">Nueva Venta</a>
+
+        <a class="nav-link"
+           th:if="${session.usuarioRol == 'ADMIN' or session.usuarioRol == 'USUARIO'}"
+           th:classappend="${activePage == 'historial'} ? ' active'"
+           th:href="@{/CRUDs/VentaListar}"
+           th:text="${session.usuarioRol == 'USUARIO'} ? 'Mis Ventas' : 'Historial'">Historial</a>
+
+        <!-- Productos: todos (con título adaptado por rol) -->
+        <a class="nav-link"
+           th:if="${session.usuarioRol != null}"
+           th:classappend="${activePage == 'productos'} ? ' active'"
+           th:href="@{/CRUDs/ProductoListar}"
+           th:text="${session.usuarioRol == 'PROVEEDOR'} ? 'Mis Productos' : (${session.usuarioRol == 'USUARIO'} ? 'Catálogo' : 'Productos')">Productos</a>
+
+        <!-- Gestión de personas: solo ADMIN -->
+        <a class="nav-link"
+           th:if="${session.usuarioRol == 'ADMIN'}"
+           th:classappend="${activePage == 'usuarios'} ? ' active'"
+           th:href="@{/CRUDs/UsuarioListar}">Usuarios</a>
+
+        <a class="nav-link"
+           th:if="${session.usuarioRol == 'ADMIN'}"
+           th:classappend="${activePage == 'proveedores'} ? ' active'"
+           th:href="@{/CRUDs/ProveedorListar}">Proveedores</a>
+
+        <a class="nav-link"
+           th:if="${session.usuarioRol == 'ADMIN'}"
+           th:classappend="${activePage == 'admins'} ? ' active'"
+           th:href="@{/CRUDs/AdminListar}">Admins</a>
+      </nav>
+
+      <div class="nav-user">
+        <span class="user-pill" th:if="${session.usuarioNombre != null}">
+          <span th:text="${session.usuarioNombre}">Usuario</span>
+          <span class="user-role" th:text="${session.usuarioRol}">ROL</span>
+        </span>
+        <a class="btn btn-secondary btn-sm" th:if="${session.usuarioNombre != null}" th:href="@{/Logout}">Salir</a>
+        <a class="btn btn-primary btn-sm" th:if="${session.usuarioNombre == null}" th:href="@{/}">Iniciar sesión</a>
+      </div>
+    </div>
+  </header>
+
+  <div th:fragment="pager(page, baseUrl)" class="pager" th:if="${page != null and page.totalPages > 1}">
+    <span th:text="'Página ' + (${page.number} + 1) + ' de ' + ${page.totalPages} + ' (' + ${page.totalElements} + ' registros)'"></span>
+    <div class="pager-actions">
+      <a class="btn btn-secondary btn-sm"
+         th:if="${page.hasPrevious()}"
+         th:href="@{${baseUrl}(page=${page.number - 1})}">← Anterior</a>
+      <a class="btn btn-secondary btn-sm"
+         th:if="${page.hasNext()}"
+         th:href="@{${baseUrl}(page=${page.number + 1})}">Siguiente →</a>
+    </div>
+  </div>
 </body>
-
 </html>

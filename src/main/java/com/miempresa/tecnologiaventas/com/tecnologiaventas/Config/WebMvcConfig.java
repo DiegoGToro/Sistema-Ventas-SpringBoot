@@ -1,0 +1,20 @@
+package com.miempresa.tecnologiaventas.com.tecnologiaventas.Config;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Configuration
+public class WebMvcConfig implements WebMvcConfigurer {
+
+    @Autowired
+    private RoleAccessInterceptor roleAccessInterceptor;
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(roleAccessInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/css/**", "/img/**", "/js/**", "/favicon.ico");
+    }
+}

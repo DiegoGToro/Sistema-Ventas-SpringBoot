@@ -1,55 +1,65 @@
-
-
-
-
-
-
-
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${titulo}">Document</title>
-
-    <link rel="stylesheet" type="text/css" th:href="@{../css/CRUDs/styleListar.css}">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listado de Usuarios • Sistema de Ventas</title>
+  <link rel="stylesheet" th:href="@{/css/theme.css}" />
 </head>
 <body>
-    <nav th:insert = "~{General/NavBar :: nav}"></nav>
-    
-    <h1 th:text="${titulo}" class="text-center text-uppercase mb-3 mt-2 border border-success border-start-0 border-end-0"></h1>
-    <div class="d-flex justify-content-center">
-        <div class="col-8">
-            <table>
-                <caption></caption>
-                <thead>
-                    <tr>
-                        <th style="text-align: center;">ID</th>
-                        <th style="text-align: center;">Nombre</th>
-                        <th style="text-align: center;">Apellido</th>
-                        <th style="text-align: center;">Email</th>
-                        <th style="text-align: center;">Telefono</th>
-                        <th style="text-align: center;">Eliminar</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="usuario: ${usuario}">
-                        <td style="text-align: center;" th:text="${usuario.Id}"></td>
-                        <td style="text-align: center;" th:text="${usuario.nombre}"></td>
-                        <td style="text-align: center;" th:text="${usuario.apellido}"></td>
-                        <td style="text-align: center;" th:text="${usuario.email}"></td>
-                        <td style="text-align: center;" th:text="${usuario.telefono}"></td>
-                        <td><a class="btn btn-danger btn-xs" th:href="@{/CRUDs/eliminarUsuario/}+${usuario.id}" onclick="return confirm('Esta seguro de que quiere eliminar el Usuario?')">Eliminar</a></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+  <div th:replace="~{General/NavBar :: navbar('usuarios')}"></div>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1 th:text="${titulo}">Listado de Usuarios</h1>
+        <p class="page-subtitle">Clientes y usuarios registrados en el sistema.</p>
+      </div>
+      <div class="header-actions">
+        <a th:href="@{/InicioSesion/RegistrarUsuario}" class="btn btn-primary">+ Nuevo Usuario</a>
+      </div>
     </div>
 
-    <footer th:insert = "~{General/NavBar :: footer}"></footer>1
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Apellido</th>
+              <th>Correo</th>
+              <th>Teléfono</th>
+              <th class="text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:if="${#lists.isEmpty(usuarios)}">
+              <td colspan="6" class="empty-row">No hay usuarios registrados.</td>
+            </tr>
+            <tr th:each="u : ${usuarios}">
+              <td th:text="${u.id}">1</td>
+              <td><strong th:text="${u.nombre}">Nombre</strong></td>
+              <td th:text="${u.apellido}">Apellido</td>
+              <td th:text="${u.email}">correo@mail.com</td>
+              <td th:text="${u.telefono}">000</td>
+              <td>
+                <div class="actions-cell">
+                  <a th:href="@{/InicioSesion/RegistrarUsuario/{id}(id=${u.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                  <a th:href="@{/CRUDs/eliminarUsuario/{id}(id=${u.id})}"
+                     class="btn btn-danger btn-sm"
+                     onclick="return confirm('¿Seguro que deseas eliminar este usuario?');">Eliminar</a>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div th:replace="~{General/NavBar :: pager(${page}, '/CRUDs/UsuarioListar')}"></div>
+    </section>
+  </main>
 </body>
 </html>
