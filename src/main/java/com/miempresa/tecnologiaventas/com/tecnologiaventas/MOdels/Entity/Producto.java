@@ -5,21 +5,36 @@ import java.io.Serializable;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
-// Producto: Un producto representa un artículo que se vende en el local de tecnología. Tiene un nombre, una descripción, un precio de venta, una cantidad en stock y un proveedor.
 @Entity
 @Table(name = "productos")
-public class Producto implements Serializable  {
-    @jakarta.persistence.Id
+public class Producto implements Serializable {
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
-    private String Nombre, Descripcion;
+
+    @NotBlank(message = "El nombre del producto no puede estar vacío")
+    private String Nombre;
+
+    @NotBlank(message = "La descripción no puede estar vacía")
+    private String Descripcion;
+
+    @NotNull(message = "El precio es obligatorio")
+    @Positive(message = "El precio debe ser un valor positivo")
     private Long Precio;
+
+    @NotNull(message = "Las existencias son obligatorias")
+    @Min(value = 0, message = "Las existencias no pueden ser negativas")
     private int Existencias;
 
-    @ManyToOne()
+    @ManyToOne
     private Proveedor proveedor;
     
     public Producto() {
