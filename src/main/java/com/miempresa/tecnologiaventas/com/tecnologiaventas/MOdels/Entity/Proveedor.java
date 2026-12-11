@@ -11,6 +11,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "proveedores", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
@@ -19,8 +21,13 @@ public class Proveedor implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
 
+    @NotBlank(message = "El nombre del proveedor es obligatorio")
     private String ProveedorNombre;
-    private String Email, Password;
+    @NotBlank(message = "El email es obligatorio")
+    @Email(message = "El email debe ser válido")
+    private String Email;
+    @NotBlank(message = "La contraseña es obligatoria")
+    private String Password;
 
     @OneToOne(mappedBy = "proveedor")
     private ContactoInfo contactoInfo;

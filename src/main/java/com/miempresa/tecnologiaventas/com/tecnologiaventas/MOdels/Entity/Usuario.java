@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
 @Table(name = "usuarios", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
@@ -18,8 +20,15 @@ public class Usuario implements Serializable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long Id;
 
-    private String Nombre, Apellido;
-    private String Email, Password;
+    @NotBlank(message = "El nombre es obligatorio")
+    private String Nombre;
+    @NotBlank(message = "El apellido es obligatorio")
+    private String Apellido;
+    @NotBlank(message = "El email es obligatorio")
+    @Email(message = "El email debe ser válido")
+    private String Email;
+    @NotBlank(message = "La contraseña es obligatoria")
+    private String Password;
     private byte RolUsuario;
     private Long Telefono;
 
