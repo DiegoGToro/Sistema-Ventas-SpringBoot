@@ -9,7 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.SessionAttributes;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.miempresa.tecnologiaventas.com.tecnologiaventas.MOdels.Entity.DetalleOrden;
 import com.miempresa.tecnologiaventas.com.tecnologiaventas.MOdels.Entity.Orden;
@@ -59,5 +62,44 @@ public class VentaController {
         model.addAttribute("detalles", detalles);
 
         return "CRUDs/VentaForm";
+    }
+
+    @PostMapping("/CRUDs/agregarProducto")
+    public String agregarProducto(@RequestParam Long productoId, @RequestParam double cantidad, HttpSession session, RedirectAttributes redirectAttributes) {
+        LOGGER.info("Agregando producto al carrito");
+
+        // Validación de cantidad
+        if (cantidad <= 0) {
+            redirectAttributes.addFlashAttribute("error", "La cantidad debe ser mayor a cero");
+            return "redirect:/CRUDs/VentaForm";
+        }
+
+        // Consulta el producto
+        Producto producto = productoService.findById(productoId);
+        if (producto == null) {
+            redirectAttributes.addFlashAttribute("error", "El producto no existe");
+            return "redirect:/CRUDs/VentaForm";
+        }
+
+        // Recupera la lista de detalles de la sesión
+        List<DetalleOrden> detalles = (List<DetalleOrden>) session.getAttribute("detalles");
+        if (detalles == null) {
+            detalles = new ArrayList<DetalleOrden>();
+            session.setAttribute("detalles", detalles);
+        }
+
+        // Crea un nuevo DetalleOrden
+        DetalleOrden detalleOrden = new DetalleOrden();
+        detalleOrden.setNombre(producto.getNombre());
+        detalleOrden.setCantidad(cantidad);
+        detalleOrden.setPrecio(producto.getPrecio());
+        detalleOrden.setTotal(cantidad * producto.getPrecio());
+
+        // Añade el DetalleOrden a la lista y actualiza la sesión
+        detalles.add(detalleOrden);
+        session.setAttribute("detalles", detalles);
+
+        // Redirige a la página de VentaForm
+        return "redirect:/CRUDs/VentaForm";
     }
 }
